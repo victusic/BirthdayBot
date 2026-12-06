@@ -16,6 +16,9 @@ interface User {
   mailingtime: string;
 }
 
+const logSendError = (what: string, chatId: string) => (error: unknown) =>
+  console.error(`Newsletter "${what}" to ${chatId} failed:`, error);
+
 export async function newsletersPattern() {
   const findUsersQ = await db.query(
     `SELECT id, chatid, mailingconfigurationid, (SELECT "name" FROM "Timezone" WHERE "Timezone".id = timezoneid) AS userTimezone, mailingtime FROM "User"`,
@@ -46,14 +49,21 @@ export async function newsletersPattern() {
 
     //основная рассылка
     if (currentHour === userhour) {
-      if (user.mailingconfigurationid !== 2) mainNewsletterPeople(user.chatid);
+      if (user.mailingconfigurationid !== 2)
+        mainNewsletterPeople(user.chatid).catch(
+          logSendError("people", user.chatid),
+        );
       if (user.mailingconfigurationid !== 3)
-        mainNewsletterHolidays(user.chatid);
+        mainNewsletterHolidays(user.chatid).catch(
+          logSendError("holidays", user.chatid),
+        );
     }
 
     //обновление
     if (findSystemLetters.rows[0])
-      updateRealese(user.chatid, findSystemLetters.rows[0].text);
+      updateRealese(user.chatid, findSystemLetters.rows[0].text).catch(
+        logSendError("release", user.chatid),
+      );
   });
 
   if (findSystemLetters.rows[0]) {
