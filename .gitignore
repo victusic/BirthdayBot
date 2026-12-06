@@ -1,9 +1,13 @@
 # Node.js
 node_modules/
-configurate/
+dist/
 
-# Visual Studio Code
+# Secrets
+.env
+
+# IDE
 .vscode/
+.idea/
 
 # macOS
 .DS_Store
